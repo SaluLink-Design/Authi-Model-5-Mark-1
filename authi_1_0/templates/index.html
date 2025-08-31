@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Authi 1.0 - Diagnostic Coding Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Hero Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center py-5">
+                <h1 class="display-4 fw-bold text-primary mb-4">
+                    <i class="fas fa-stethoscope me-3"></i>Authi 1.0
+                </h1>
+                <p class="lead text-muted mb-4">
+                    Diagnostic Coding Assistant for PMB-Driven Claims
+                </p>
+                <p class="text-muted mb-5">
+                    Transform free-text clinical notes into ICD-10 codes and PMB-aligned documentation 
+                    for claims processing using advanced AI and ClinicalBERT technology.
+                </p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Get Started
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="text-primary mb-3">
+                                <i class="fas fa-brain fa-3x"></i>
+                            </div>
+                            <h5 class="card-title">ClinicalBERT AI</h5>
+                            <p class="card-text text-muted">
+                                Advanced natural language processing to extract medical keywords 
+                                and diagnostic terms from clinical notes.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="text-primary mb-3">
+                                <i class="fas fa-code fa-3x"></i>
+                            </div>
+                            <h5 class="card-title">ICD-10 Mapping</h5>
+                            <p class="card-text text-muted">
+                                Intelligent matching of extracted keywords to ICD-10 codes 
+                                with confidence scoring and multiple suggestions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="text-primary mb-3">
+                                <i class="fas fa-shield-alt fa-3x"></i>
+                            </div>
+                            <h5 class="card-title">PMB Compliance</h5>
+                            <p class="card-text text-muted">
+                                Automated PMB code mapping and compliance guidance 
+                                for treatment components and documentation requirements.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Section -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-10">
+            <h3 class="text-center mb-4">How It Works</h3>
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <span class="fw-bold">1</span>
+                        </div>
+                        <h6>Input Notes</h6>
+                        <p class="text-muted small">Enter or upload clinical notes</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <span class="fw-bold">2</span>
+                        </div>
+                        <h6>AI Analysis</h6>
+                        <p class="text-muted small">ClinicalBERT extracts keywords</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <span class="fw-bold">3</span>
+                        </div>
+                        <h6>Code Matching</h6>
+                        <p class="text-muted small">Match to ICD-10 and PMB codes</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <span class="fw-bold">4</span>
+                        </div>
+                        <h6>Compliance</h6>
+                        <p class="text-muted small">Generate claim-ready package</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-10">
+            <h3 class="text-center mb-4">Supported Categories</h3>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-brain text-primary me-2"></i>Brain and Nervous System
+                            </h5>
+                            <p class="card-text text-muted">
+                                Comprehensive coverage of neurological conditions including 
+                                paralysis, Parkinson's disease, brain tumors, and more.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-lungs text-primary me-2"></i>Respiratory System
+                            </h5>
+                            <p class="card-text text-muted">
+                                Complete respiratory care including asthma, COPD, 
+                                pneumonia, and ventilation management.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-8 text-center">
+            <div class="bg-light p-5 rounded">
+                <h3 class="mb-3">Ready to Streamline Your Claims Process?</h3>
+                <p class="text-muted mb-4">
+                    Join healthcare professionals who are already using Authi 1.0 
+                    to improve accuracy and efficiency in diagnostic coding.
+                </p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-rocket me-2"></i>Start Now
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

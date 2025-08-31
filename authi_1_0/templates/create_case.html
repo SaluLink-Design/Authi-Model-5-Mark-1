@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Case - Authi 1.0{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Create New Case</h2>
+        <p class="text-muted mb-0">Enter clinical notes to begin the diagnostic coding process</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-medical me-2"></i>Clinical Notes
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="createCaseForm">
+                    <div class="mb-4">
+                        <label for="clinical_text" class="form-label fw-bold">Clinical Notes</label>
+                        <textarea class="form-control" id="clinical_text" name="clinical_text" rows="12" 
+                                  placeholder="Enter the clinical notes here...&#10;&#10;Example:&#10;Patient presents with acute onset of weakness in both lower extremities. Loss of deep tendon reflexes noted. History of recent viral infection. Suspected Guillain-Barré syndrome. Requires immediate neurological assessment and potential plasmapheresis." required></textarea>
+                        <div class="form-text">
+                            Enter the complete clinical notes, including symptoms, signs, diagnoses, and medical terminology.
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
+                            <i class="fas fa-eraser me-2"></i>Clear
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-play me-2"></i>Analyze Notes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Tips Card -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Tips for Better Results
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Include specific symptoms and signs</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Mention diagnostic procedures performed</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Include treatment plans and medications</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Note any complications or comorbidities</small>
+                    </li>
+                    <li class="mb-0">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Provide complete medical history context</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Supported Categories -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Supported Categories
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-primary mb-2">
+                        <i class="fas fa-brain me-1"></i>Brain and Nervous System
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li>• Acute paralysis (Guillain-Barré, Polio)</li>
+                        <li>• Parkinson's disease and movement disorders</li>
+                        <li>• Brain tumors and neoplasms</li>
+                        <li>• Stroke and cerebrovascular conditions</li>
+                    </ul>
+                </div>
+                <div>
+                    <h6 class="text-primary mb-2">
+                        <i class="fas fa-lungs me-1"></i>Respiratory System
+                    </h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li>• Asthma and COPD</li>
+                        <li>• Pneumonia and respiratory infections</li>
+                        <li>• Respiratory failure and ventilation</li>
+                        <li>• Lung cancer and neoplasms</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Example Notes -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Example Clinical Notes
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="small fw-bold">Neurological Case:</h6>
+                    <p class="small text-muted mb-0">
+                        "Patient presents with acute onset of weakness in both lower extremities. 
+                        Loss of deep tendon reflexes noted. History of recent viral infection. 
+                        Suspected Guillain-Barré syndrome."
+                    </p>
+                </div>
+                <div>
+                    <h6 class="small fw-bold">Respiratory Case:</h6>
+                    <p class="small text-muted mb-0">
+                        "Patient with severe asthma exacerbation. Wheezing, dyspnea, and 
+                        decreased oxygen saturation. Requires immediate bronchodilator therapy 
+                        and potential mechanical ventilation."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Form validation
+    $('#createCaseForm').on('submit', function(e) {
+        const clinicalText = $('#clinical_text').val().trim();
+        
+        if (clinicalText.length < 50) {
+            e.preventDefault();
+            showAlert('Please enter at least 50 characters of clinical notes for better analysis.', 'warning');
+            return false;
+        }
+        
+        if (clinicalText.length > 5000) {
+            e.preventDefault();
+            showAlert('Clinical notes are too long. Please limit to 5000 characters.', 'warning');
+            return false;
+        }
+        
+        // Show loading state
+        $(this).find('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...').prop('disabled', true);
+    });
+    
+    // Character counter
+    $('#clinical_text').on('input', function() {
+        const length = $(this).val().length;
+        const maxLength = 5000;
+        
+        if (length > maxLength * 0.9) {
+            $(this).addClass('is-warning');
+        } else {
+            $(this).removeClass('is-warning');
+        }
+        
+        // Update character count display
+        let counter = $(this).siblings('.char-counter');
+        if (counter.length === 0) {
+            counter = $('<div class="form-text char-counter"></div>');
+            $(this).after(counter);
+        }
+        counter.text(`${length} / ${maxLength} characters`);
+    });
+    
+    // Auto-resize textarea
+    $('#clinical_text').on('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+});
+
+function clearForm() {
+    if (confirm('Are you sure you want to clear the form? All entered text will be lost.')) {
+        $('#clinical_text').val('').trigger('input');
+        $('#createCaseForm')[0].reset();
+    }
+}
+
+function loadExample(exampleType) {
+    const examples = {
+        neurological: `Patient presents with acute onset of weakness in both lower extremities. Loss of deep tendon reflexes noted. History of recent viral infection. Suspected Guillain-Barré syndrome. Requires immediate neurological assessment and potential plasmapheresis.`,
+        respiratory: `Patient with severe asthma exacerbation. Wheezing, dyspnea, and decreased oxygen saturation. Requires immediate bronchodilator therapy and potential mechanical ventilation.`
+    };
+    
+    $('#clinical_text').val(examples[exampleType]).trigger('input');
+}
+</script>
+{% endblock %}

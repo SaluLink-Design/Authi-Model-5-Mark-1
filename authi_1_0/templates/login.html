@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Authi 1.0{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow">
+                <div class="card-header text-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to Authi 1.0
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label for="user_role" class="form-label fw-bold">User Role</label>
+                            <select class="form-select" id="user_role" name="user_role" required>
+                                <option value="">Select your role</option>
+                                {% for key, value in user_roles.items() %}
+                                <option value="{{ value }}">{{ value }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                Choose your role to access the appropriate workflow
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="workflow_type" class="form-label fw-bold">Workflow Type</label>
+                            <select class="form-select" id="workflow_type" name="workflow_type" required>
+                                <option value="">Select workflow type</option>
+                                {% for key, value in workflow_types.items() %}
+                                <option value="{{ value }}">{{ value }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                Choose the workflow that best fits your process
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Workflow Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Workflow Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Specialist-Led Workflow</h6>
+                            <ul class="list-unstyled small text-muted">
+                                <li><i class="fas fa-check text-success me-1"></i>Specialist creates and analyzes cases</li>
+                                <li><i class="fas fa-check text-success me-1"></i>Assistant handles compliance</li>
+                                <li><i class="fas fa-check text-success me-1"></i>Specialist approves final package</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Assistant-Supported Workflow</h6>
+                            <ul class="list-unstyled small text-muted">
+                                <li><i class="fas fa-check text-success me-1"></i>Assistant starts case processing</li>
+                                <li><i class="fas fa-check text-success me-1"></i>Specialist reviews and confirms</li>
+                                <li><i class="fas fa-check text-success me-1"></i>Collaborative approval process</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Role Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Specialist</h6>
+                            <p class="small text-muted">
+                                Medical specialists who can create cases, analyze clinical notes, 
+                                select ICD codes, and approve final claim packages.
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Assistant</h6>
+                            <p class="small text-muted">
+                                Medical assistants who can process cases, handle compliance 
+                                requirements, and prepare documentation for specialist review.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Add some interactivity to the form
+    $('#user_role, #workflow_type').on('change', function() {
+        const userRole = $('#user_role').val();
+        const workflowType = $('#workflow_type').val();
+        
+        if (userRole && workflowType) {
+            // Enable form submission
+            $('button[type="submit"]').prop('disabled', false);
+        } else {
+            $('button[type="submit"]').prop('disabled', true);
+        }
+    });
+    
+    // Initially disable submit button
+    $('button[type="submit"]').prop('disabled', true);
+});
+</script>
+{% endblock %}

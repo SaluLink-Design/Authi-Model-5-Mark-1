@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Authi 1.0{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Dashboard</h2>
+        <p class="text-muted mb-0">Welcome back, {{ user_role }}!</p>
+    </div>
+    <a href="{{ url_for('create_case') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>New Case
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Cases</h6>
+                        <h3 class="mb-0">{{ cases|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-folder fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Approved</h6>
+                        <h3 class="mb-0">{{ cases|selectattr('status', 'equalto', 'approved')|list|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Under Review</h6>
+                        <h3 class="mb-0">{{ cases|selectattr('status', 'equalto', 'under_review')|list|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Draft</h6>
+                        <h3 class="mb-0">{{ cases|selectattr('status', 'equalto', 'draft')|list|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-edit fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Cases -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>Recent Cases
+        </h5>
+        <div class="btn-group" role="group">
+            <input type="radio" class="btn-check" name="filter" id="all" autocomplete="off" checked>
+            <label class="btn btn-outline-primary btn-sm" for="all">All</label>
+            
+            <input type="radio" class="btn-check" name="filter" id="draft" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="draft">Draft</label>
+            
+            <input type="radio" class="btn-check" name="filter" id="review" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="review">Review</label>
+            
+            <input type="radio" class="btn-check" name="filter" id="approved" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="approved">Approved</label>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if cases %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Status</th>
+                        <th>ICD Code</th>
+                        <th>Compliance</th>
+                        <th>Created</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases %}
+                    <tr data-status="{{ case.status }}">
+                        <td>
+                            <code class="small">{{ case.case_id[:8] }}...</code>
+                        </td>
+                        <td>
+                            {% if case.status == 'draft' %}
+                                <span class="badge bg-secondary">Draft</span>
+                            {% elif case.status == 'under_review' %}
+                                <span class="badge bg-warning">Under Review</span>
+                            {% elif case.status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif case.status == 'rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-info">{{ case.status|title }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if case.selected_icd %}
+                                <code class="small">{{ case.selected_icd }}</code>
+                            {% else %}
+                                <span class="text-muted">Not selected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if case.compliance_score is defined %}
+                                {{ formatComplianceScore(case.compliance_score)|safe }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ case.created_at[:10] }}</small>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ case.updated_at[:10] }}</small>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('case_detail', case_id=case.case_id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No cases yet</h5>
+            <p class="text-muted">Create your first case to get started</p>
+            <a href="{{ url_for('create_case') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Create Case
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('create_case') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-plus me-2"></i>Create New Case
+                    </a>
+                    {% if user_role == 'Specialist' %}
+                    <button class="btn btn-outline-success" onclick="showPendingApprovals()">
+                        <i class="fas fa-check-circle me-2"></i>Review Pending Cases
+                    </button>
+                    {% endif %}
+                    <button class="btn btn-outline-info" onclick="showComplianceReport()">
+                        <i class="fas fa-chart-bar me-2"></i>Compliance Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>System Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">User Role</small>
+                        <div class="fw-bold">{{ user_role }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Workflow</small>
+                        <div class="fw-bold">{{ workflow_type }}</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Active Cases</small>
+                        <div class="fw-bold">{{ cases|length }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Last Login</small>
+                        <div class="fw-bold">Today</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Filter functionality
+    $('input[name="filter"]').on('change', function() {
+        const filter = $(this).attr('id');
+        const rows = $('tbody tr');
+        
+        if (filter === 'all') {
+            rows.show();
+        } else {
+            rows.hide();
+            rows.filter(`[data-status="${filter}"]`).show();
+        }
+    });
+    
+    // Auto-refresh dashboard every 30 seconds
+    setInterval(function() {
+        location.reload();
+    }, 30000);
+});
+
+function showPendingApprovals() {
+    // Filter to show only pending cases
+    $('#review').prop('checked', true).trigger('change');
+}
+
+function showComplianceReport() {
+    // This would open a compliance report modal or page
+    alert('Compliance report feature coming soon!');
+}
+
+// Helper function for formatting compliance scores
+function formatComplianceScore(score) {
+    const percentage = Math.round(score * 100);
+    let badgeClass = 'bg-danger';
+    if (percentage >= 80) badgeClass = 'bg-success';
+    else if (percentage >= 60) badgeClass = 'bg-warning';
+    
+    return `<span class="badge ${badgeClass}">${percentage}%</span>`;
+}
+</script>
+{% endblock %}

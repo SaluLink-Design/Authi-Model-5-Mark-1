@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+
+{% block title %}Case Detail - Authi 1.0{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Case Detail</h2>
+        <p class="text-muted mb-0">Case ID: <code>{{ case.case_id[:8] }}...</code></p>
+    </div>
+    <div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+        {% if case.status == 'draft' %}
+        <button class="btn btn-primary" onclick="analyzeCase()">
+            <i class="fas fa-play me-2"></i>Analyze Case
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Case Status Overview -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Status</h6>
+                {% if case.status == 'draft' %}
+                    <span class="badge bg-secondary fs-6">Draft</span>
+                {% elif case.status == 'under_review' %}
+                    <span class="badge bg-warning fs-6">Under Review</span>
+                {% elif case.status == 'approved' %}
+                    <span class="badge bg-success fs-6">Approved</span>
+                {% elif case.status == 'rejected' %}
+                    <span class="badge bg-danger fs-6">Rejected</span>
+                {% else %}
+                    <span class="badge bg-info fs-6">{{ case.status|title }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Compliance Score</h6>
+                {% if case.compliance_score is defined %}
+                    <div class="compliance-score">{{ formatComplianceScore(case.compliance_score)|safe }}</div>
+                {% else %}
+                    <span class="text-muted">Not calculated</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-title text-muted">ICD Code</h6>
+                {% if case.selected_icd %}
+                    <code class="fs-6">{{ case.selected_icd }}</code>
+                {% else %}
+                    <span class="text-muted">Not selected</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Created</h6>
+                <small class="text-muted">{{ case.created_at[:10] }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column -->
+    <div class="col-lg-8">
+        <!-- Clinical Notes -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-medical me-2"></i>Clinical Notes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="bg-light p-3 rounded">
+                    <pre class="mb-0">{{ case.clinical_text }}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- ICD Suggestions -->
+        {% if case.icd_suggestions %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-code me-2"></i>ICD-10 Suggestions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for suggestion in case.icd_suggestions[:5] %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-start">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">
+                                        <code>{{ suggestion.icd_code }}</code>
+                                    </h6>
+                                    <span class="badge bg-primary">{{ "%.1f"|format(suggestion.score * 100) }}%</span>
+                                </div>
+                                <p class="card-text small">{{ suggestion.description }}</p>
+                                <p class="card-text small text-muted">
+                                    <strong>PMB:</strong> {{ suggestion.pmb_code }} - {{ suggestion.pmb_description }}
+                                </p>
+                                {% if not case.selected_icd %}
+                                <button class="btn btn-sm btn-outline-primary" onclick="selectICD('{{ suggestion.icd_code }}')">
+                                    <i class="fas fa-check me-1"></i>Select
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- PMB Mapping -->
+        {% if case.pmb_mapping %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>PMB Mapping
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">ICD-10 Code</h6>
+                        <p><code>{{ case.pmb_mapping.icd_code }}</code> - {{ case.pmb_mapping.icd_description }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-primary">PMB Code</h6>
+                        <p><code>{{ case.pmb_mapping.pmb_code }}</code> - {{ case.pmb_mapping.pmb_description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Treatment Components -->
+        {% if case.treatment_components %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>Treatment Components
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for component in case.treatment_components %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-{{ 'stethoscope' if component.type == 'medical_management' else 'cut' if component.type == 'surgical' else 'lungs' if component.type == 'respiratory' else 'pills' if component.type == 'oncology' else 'search' }} me-2"></i>
+                                    {{ component.name }}
+                                </h6>
+                                <p class="card-text small">{{ component.description }}</p>
+                                {% if component.required %}
+                                <span class="badge bg-danger">Required</span>
+                                {% endif %}
+                                {% if component.details_required %}
+                                <span class="badge bg-warning">Details Required</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Compliance Checklist -->
+        {% if case.compliance_checklist %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clipboard-check me-2"></i>Compliance Checklist
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for item in case.compliance_checklist %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">{{ item.item }}</h6>
+                            {% if item.details %}
+                            <p class="mb-1 small text-muted">{{ item.details }}</p>
+                            {% endif %}
+                            {% if item.notes %}
+                            <p class="mb-0 small text-info">{{ item.notes }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            {% if item.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-4">
+        <!-- Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-tools me-2"></i>Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if case.status == 'draft' and not case.icd_suggestions %}
+                    <button class="btn btn-primary" onclick="analyzeCase()">
+                        <i class="fas fa-play me-2"></i>Analyze Case
+                    </button>
+                    {% endif %}
+                    
+                    {% if case.icd_suggestions and not case.selected_icd %}
+                    <button class="btn btn-warning" onclick="showICDSelection()">
+                        <i class="fas fa-check me-2"></i>Select ICD Code
+                    </button>
+                    {% endif %}
+                    
+                    {% if case.selected_icd and case.status != 'approved' %}
+                    <button class="btn btn-info" onclick="showComplianceGuidance()">
+                        <i class="fas fa-shield-alt me-2"></i>Compliance Guidance
+                    </button>
+                    {% endif %}
+                    
+                    {% if user_role == 'Specialist' and case.status == 'under_review' %}
+                    <button class="btn btn-success" onclick="approveCase()">
+                        <i class="fas fa-check-circle me-2"></i>Approve Case
+                    </button>
+                    <button class="btn btn-danger" onclick="rejectCase()">
+                        <i class="fas fa-times-circle me-2"></i>Reject Case
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Case Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Status</small>
+                        <div class="fw-bold">{{ case.status|title }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">User Role</small>
+                        <div class="fw-bold">{{ case.user_role }}</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Workflow</small>
+                        <div class="fw-bold">{{ case.workflow_type }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Created</small>
+                        <div class="fw-bold">{{ case.created_at[:10] }}</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Updated</small>
+                        <div class="fw-bold">{{ case.updated_at[:10] }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Documents</small>
+                        <div class="fw-bold">{{ case.uploaded_documents|length }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Progress
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Analysis</span>
+                        <span>
+                            {% if case.icd_suggestions %}
+                            <i class="fas fa-check text-success"></i>
+                            {% else %}
+                            <i class="fas fa-times text-muted"></i>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>ICD Selection</span>
+                        <span>
+                            {% if case.selected_icd %}
+                            <i class="fas fa-check text-success"></i>
+                            {% else %}
+                            <i class="fas fa-times text-muted"></i>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>PMB Mapping</span>
+                        <span>
+                            {% if case.pmb_mapping %}
+                            <i class="fas fa-check text-success"></i>
+                            {% else %}
+                            <i class="fas fa-times text-muted"></i>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Compliance</span>
+                        <span>
+                            {% if case.compliance_score and case.compliance_score >= 0.8 %}
+                            <i class="fas fa-check text-success"></i>
+                            {% elif case.compliance_score %}
+                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                            {% else %}
+                            <i class="fas fa-times text-muted"></i>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between">
+                        <span>Approval</span>
+                        <span>
+                            {% if case.status == 'approved' %}
+                            <i class="fas fa-check text-success"></i>
+                            {% elif case.status == 'rejected' %}
+                            <i class="fas fa-times text-danger"></i>
+                            {% else %}
+                            <i class="fas fa-times text-muted"></i>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const caseId = '{{ case.case_id }}';
+
+function analyzeCase() {
+    showLoading('.card-body');
+    
+    apiCall(`/api/analyze_case`, 'POST', { case_id: caseId })
+        .then(response => {
+            hideLoading('.card-body');
+            if (response.error) {
+                showAlert(response.error, 'error');
+            } else {
+                showAlert('Case analyzed successfully!', 'success');
+                setTimeout(() => location.reload(), 1000);
+            }
+        })
+        .catch(error => {
+            hideLoading('.card-body');
+            showAlert('Analysis failed: ' + error.message, 'error');
+        });
+}
+
+function selectICD(icdCode) {
+    if (confirm(`Are you sure you want to select ICD code ${icdCode}?`)) {
+        apiCall(`/api/select_icd`, 'POST', { case_id: caseId, icd_code: icdCode })
+            .then(response => {
+                if (response.error) {
+                    showAlert(response.error, 'error');
+                } else {
+                    showAlert('ICD code selected successfully!', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                }
+            })
+            .catch(error => {
+                showAlert('ICD selection failed: ' + error.message, 'error');
+            });
+    }
+}
+
+function showICDSelection() {
+    // Scroll to ICD suggestions section
+    $('html, body').animate({
+        scrollTop: $('.card:contains("ICD-10 Suggestions")').offset().top - 100
+    }, 500);
+}
+
+function showComplianceGuidance() {
+    apiCall(`/api/get_compliance_guidance?case_id=${caseId}`)
+        .then(response => {
+            if (response.error) {
+                showAlert(response.error, 'error');
+            } else {
+                // Show compliance guidance in a modal or alert
+                showAlert('Compliance guidance loaded successfully!', 'success');
+            }
+        })
+        .catch(error => {
+            showAlert('Failed to load compliance guidance: ' + error.message, 'error');
+        });
+}
+
+function approveCase() {
+    const notes = prompt('Enter approval notes (optional):');
+    if (notes !== null) {
+        apiCall(`/api/approve_case`, 'POST', { case_id: caseId, approval_notes: notes })
+            .then(response => {
+                if (response.error) {
+                    showAlert(response.error, 'error');
+                } else {
+                    showAlert('Case approved successfully!', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                }
+            })
+            .catch(error => {
+                showAlert('Case approval failed: ' + error.message, 'error');
+            });
+    }
+}
+
+function rejectCase() {
+    const reason = prompt('Enter rejection reason:');
+    if (reason && reason.trim()) {
+        apiCall(`/api/reject_case`, 'POST', { case_id: caseId, rejection_reason: reason })
+            .then(response => {
+                if (response.error) {
+                    showAlert(response.error, 'error');
+                } else {
+                    showAlert('Case rejected successfully!', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                }
+            })
+            .catch(error => {
+                showAlert('Case rejection failed: ' + error.message, 'error');
+            });
+    }
+}
+</script>
+{% endblock %}
